@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Histoire de l’Intelligence Artificielle</title>
+  <!-- Tailwind + Fonts -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="custom.css">
+  <style>
+    .drop-slot { border: 2px dashed #4B5563; min-height: 180px; transition: background-color 0.3s, border-color 0.3s; }
+    .drop-slot.over { background-color: rgba(34, 211, 238, 0.1); border-color: #22d3ee; }
+    .game-card { width: 120px; cursor: grab; transition: opacity 0.3s, transform 0.2s; }
+    .game-card.zoomable:hover { transform: scale(1.05); }
+    .game-card.dragging { opacity: 0.5; cursor: grabbing; }
+    #win-message, #zoom-modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(13, 2, 33, 0.9); z-index: 100; }
+    .win-box, .zoom-box { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    #error-message { animation: fadeIn 0.3s; }
+  </style>
+</head>
+
+<body class="text-gray-200 p-4 sm:p-8">
+  <!-- ======= HEADER / HERO ======= -->
+  <header class="text-center mb-6 sm:mb-8">
+    <nav class="flex items-center justify-between max-w-7xl mx-auto mb-6">
+      <a href="#top" class="text-sm text-gray-400 hover:text-gray-200">↑ Haut de page</a>
+      <div class="flex gap-4">
+        <a href="#intro" class="text-sm text-cyan-300 hover:text-cyan-100">Introduction</a>
+        <a href="#histoire-ia" class="text-sm text-cyan-300 hover:text-cyan-100">Histoire de l’IA</a>
+        <a href="#jeu-ia" class="text-sm text-green-300 hover:text-green-100 font-semibold">Jouer</a>
+      </div>
+    </nav>
+
+    <div id="top" class="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6">
+      <h1 class="text-4xl md:text-6xl font-bold text-pink-400 text-glow-pink font-['VT323']">Histoire de l’IA</h1>
+      <img src="assets/images/logo.png" alt="Logo de Chrono & Pixel" class="w-20 h-20 img-glow" onerror="this.style.display='none'">
+    </div>
+    <p class="text-green-400 text-glow-green mt-4 cursor">Explorez, apprenez, créez...</p>
+
+   
+  </header>
+
+  <!-- ======= INTRO ( ======= -->
+  <section id="intro" class="max-w-7xl mx-auto mt-4 text-lg text-gray-300 text-justify space-y-4 px-4">
+  <h2 class="text-2xl font-bold text-cyan-300 mb-4 text-glow-cyan"><span class="text-green-400">></span> Histoire de l’Intelligence Artificielle</h2>
+    <p>L’histoire de l’intelligence artificielle s’écrit comme une succession de visions audacieuses, d’expériences fondatrices et de ruptures marquantes. Des premières intuitions mathématiques du XIXᵉ siècle jusqu’aux systèmes modernes d’apprentissage automatique, en passant par l’invention du terme même « intelligence artificielle », les dialogues homme-machine et les célèbres « hivers » de l’IA, ce domaine n’a cessé de se réinventer.
+        Ce site vous invite à explorer les grandes étapes de cette évolution : concepts fondateurs, programmes emblématiques, périodes d’enthousiasme mais aussi de doute. À travers ces jalons, découvrez comment l’IA s’est construite au fil du temps et testez vos connaissances grâce à un mini-jeu chronologique interactif.
+   </p>
+   
+    <p class="mb-8 text-lg">Un voyage à travers les moments clés de l’Intelligence Artificielle : concepts fondateurs, programmes emblématiques, périodes d’enthousiasme et d’« hivers ». Parcourez ces jalons pour comprendre comment l’IA s’est construite au fil du temps et testez-vous avec le mini-jeu.</p>
+
+    <div class="flex flex-wrap justify-center gap-8 mb-6">
+
+    <!-- Carte Cover -->
+      <div class="timeline-card bg-gray-900 p-3 rounded-md border border-gray-700 text-center">
+        <img src="assets/images/ia/cover.jpeg" alt="Cover du jeu Histoire de l'IA" class="w-full h-full object-cover rounded-sm"
+            onerror="this.onerror=null;this.src='https://placehold.co/400x600/1a202c/a0aec0?text=Cover+IA';">
+      </div>
+  </section>
+
+  
+
+  <!-- ======= SECTION: MINI-JEU (8 cartes) ======= -->
+  <section id="jeu-ia" class="container mx-auto flex flex-col items-center justify-center mt-16 max-w-7xl">
+    <header class="text-center mb-4">
+      <h2 class="text-3xl md:text-4xl font-bold text-glow-cyan font-['VT323']">Mini-Jeu : Histoire de l’IA</h2>
+      <p class="text-gray-400">Classez les 8 cartes dans l’ordre chronologique. Cliquez sur une carte pour la zoomer.</p>
+       
+      </div>
+    </div>
+    </header>
+
+    <div id="error-message" class="hidden mb-4 text-center text-red-400 text-lg font-bold"></div>
+
+    <!-- Zone de dépôt (2 x 4) -->
+    <div id="target-slots" class="w-full p-4 mb-8 rounded-lg bg-black bg-opacity-20">
+      <p class="text-center text-gray-500 mb-4">Déposez les cartes ici dans le bon ordre</p>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4"></div>
+    </div>
+
+    <!-- Zone des cartes -->
+    <div id="source-cards-container" class="w-full p-4 rounded-lg bg-black bg-opacity-40">
+      <p class="text-center text-gray-500 mb-4">Cartes à classer</p>
+      <div id="source-cards" class="flex flex-wrap justify-center items-center gap-4 min-h-[200px]"></div>
+    </div>
+
+   <!-- ======= ACTION audio  ======= -->
+<div class="max-w-7xl mx-auto mt-6 px-4">
+  <div class="flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-8">
+    <!-- Lecteur audio (centré) -->
+    <div class="w-full lg:w-auto flex flex-col items-center">
+      <p class="text-gray-300 mb-2 text-center">🎧 Écoutez le podcast pour vous aider :</p>
+
+      <!-- Wrapper qui se centre -->
+      <div class="w-full max-w-md mx-auto">
+        <audio controls class="w-full block" aria-label="Podcast sur l'histoire de l'IA">
+          <source src="assets/audio/podcast_IA.mp3" type="audio/mpeg">
+          Votre navigateur ne supporte pas l’élément audio.
+        </audio>
+      </div>
+    </div>
+  </div>
+</div>
+
+    <div class="flex flex-col sm:flex-row items-center gap-4 mt-8">
+      <button id="reset-button" class="bg-pink-600 hover:bg-pink-500 text-white font-bold py-2 px-5 rounded-md">Recommencer</button>
+      <a href="#top" class="inline-block bg-gray-600 hover:bg-gray-500 text-white font-bold py-2 px-5 rounded-md">&lt; Retour à l'accueil</a>
+    </div>
+
+  </section>
+
+
+  
+
+  <!-- WIN MODAL -->
+  <div id="win-message" class="flex items-center justify-center">
+    <div class="win-box text-center p-8 bg-gray-900 border-2 border-green-400 rounded-lg shadow-lg shadow-green-500/20">
+      <h2 class="text-5xl font-bold text-green-400 font-['VT323'] mb-4">C’est gagné !</h2>
+      <p class="text-lg text-gray-300 mb-6">Vous avez parfaitement classé la timeline de l’IA (8 cartes).</p>
+      <button id="play-again-button" class="bg-green-500 hover:bg-green-400 text-white font-bold py-3 px-6 rounded-md">Rejouer</button>
+    </div>
+  </div>
+
+  <!-- ZOOM MODAL -->
+  <div id="zoom-modal" class="flex items-center justify-center p-4">
+    <div class="zoom-box relative">
+      <img id="zoomed-image" src="" alt="Carte zoomée" class="max-w-[80vw] max-h-[80vh] rounded-lg">
+      <button id="close-zoom" class="absolute -top-4 -right-4 bg-red-600 text-white rounded-full w-10 h-10 text-xl font-bold">&times;</button>
+    </div>
+  </div>
+
+  <!-- ======= GAME SCRIPT (8 cards) ======= -->
+  <script>
+    const gameData = {
+      // Your latest set / filenames (1..8) preserved
+      cards: [
+        { id: 'ia-3',  order: 1, name: "Ada Lovelace",          img: 'assets/images/ia/time_ia_Image_1.png'  },
+        { id: 'ia-4',  order: 2, name: "Test de Turing",        img: 'assets/images/ia/time_ia_Image_2.png'  },
+        { id: 'ia-6',  order: 3, name: "Le terme IA",           img: 'assets/images/ia/time_ia_Image_3.png'  },
+        { id: 'ia-5',  order: 4, name: "ELIZA",                 img: 'assets/images/ia/time_ia_Image_4.png'  },
+        { id: 'ia-7',  order: 5, name: "Hiver de l’IA",         img: 'assets/images/ia/time_ia_Image_5.png'  },
+        { id: 'ia-8',  order: 6, name: "Deep Blue",             img: 'assets/images/ia/time_ia_Image_6.png'  },
+        { id: 'ia-11', order: 7, name: "AlphaGo",               img: 'assets/images/ia/time_ia_Image_7.png'  },
+        { id: 'ia-13', order: 8, name: "ChatGPT",               img: 'assets/images/ia/time_ia_Image_8.png'  }
+      ]
+    };
+
+    const sourceCardsContainer = document.getElementById('source-cards');
+    const targetSlotsContainer = document.querySelector('#target-slots .grid');
+    const winMessage = document.getElementById('win-message');
+    const zoomModal = document.getElementById('zoom-modal');
+    const zoomedImage = document.getElementById('zoomed-image');
+    const errorMessage = document.getElementById('error-message');
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function initializeGame() {
+      sourceCardsContainer.innerHTML = '';
+      targetSlotsContainer.innerHTML = '';
+      winMessage.style.display = 'none';
+      errorMessage.style.display = 'none';
+
+      const correctOrder = [...gameData.cards].sort((a, b) => a.order - b.order);
+      const shuffledCards = shuffle([...gameData.cards]);
+
+      // Render cards
+      shuffledCards.forEach(card => {
+        const cardElement = document.createElement('div');
+        cardElement.id = card.id;
+        cardElement.draggable = true;
+        cardElement.classList.add('game-card','zoomable','bg-gray-900','p-2','rounded-md','border','border-gray-700','text-center');
+        cardElement.innerHTML = `
+          <img src="${card.img}" alt="${card.name}" class="w-full h-auto rounded-sm mb-2 pointer-events-none"
+               onerror="this.onerror=null;this.src='https://placehold.co/400x600/1a202c/a0aec0?text=Image';">
+          <p class="text-sm pointer-events-none">${card.name}</p>
+        `;
+        sourceCardsContainer.appendChild(cardElement);
+      });
+
+      // Render 8 slots
+      gameData.cards.forEach((card, index) => {
+        const slot = document.createElement('div');
+        slot.classList.add('drop-slot','rounded-lg','flex','items-center','justify-center');
+        slot.dataset.correctId = correctOrder[index].id;
+        targetSlotsContainer.appendChild(slot);
+      });
+
+      addEventListeners();
+    }
+
+    function addEventListeners() {
+      document.querySelectorAll('.game-card').forEach(draggable => {
+        draggable.addEventListener('dragstart', () => {
+          draggable.classList.add('dragging');
+          errorMessage.style.display = 'none';
+        });
+        draggable.addEventListener('dragend', () => {
+          draggable.classList.remove('dragging');
+        });
+      });
+
+      document.querySelectorAll('.drop-slot').forEach(slot => {
+        slot.addEventListener('dragover', e => { e.preventDefault(); slot.classList.add('over'); });
+        slot.addEventListener('dragleave', () => slot.classList.remove('over'));
+        slot.addEventListener('drop', e => {
+          e.preventDefault();
+          slot.classList.remove('over');
+          const draggingCard = document.querySelector('.dragging');
+          if (draggingCard && slot.children.length === 0) {
+            slot.appendChild(draggingCard);
+            draggingCard.classList.remove('zoomable');
+            checkWinCondition();
+          }
+        });
+      });
+
+      // Return to source pile
+      sourceCardsContainer.addEventListener('dragover', e => e.preventDefault());
+      sourceCardsContainer.addEventListener('drop', e => {
+        e.preventDefault();
+        const draggingCard = document.querySelector('.dragging');
+        if (draggingCard) {
+          sourceCardsContainer.appendChild(draggingCard);
+          draggingCard.classList.add('zoomable');
+        }
+      });
+
+      // Click-to-zoom
+      sourceCardsContainer.addEventListener('click', e => {
+        const card = e.target.closest('.zoomable');
+        if (card) {
+          const img = card.querySelector('img');
+          zoomedImage.src = img.src;
+          zoomModal.style.display = 'flex';
+        }
+      });
+    }
+
+    function checkWinCondition() {
+      const slots = document.querySelectorAll('.drop-slot');
+      if ([...slots].some(slot => slot.children.length === 0)) return;
+
+      let errorCount = 0;
+      slots.forEach(slot => {
+        if (slot.children[0].id !== slot.dataset.correctId) {
+          errorCount++;
+        }
+      });
+
+      if (errorCount === 0) {
+        winMessage.style.display = 'flex';
+      } else {
+        errorMessage.textContent = `Vous avez ${errorCount} erreur(s). Essayez encore !`;
+        errorMessage.style.display = 'block';
+      }
+    }
+
+    document.getElementById('reset-button').addEventListener('click', initializeGame);
+    document.getElementById('play-again-button').addEventListener('click', initializeGame);
+    document.getElementById('close-zoom').addEventListener('click', () => zoomModal.style.display = 'none');
+    zoomModal.addEventListener('click', (e) => { if (e.target.id === 'zoom-modal') { zoomModal.style.display = 'none'; } });
+
+    initializeGame();
+  </script>
+</body>
+</html>
